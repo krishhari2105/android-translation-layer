@@ -31,6 +31,19 @@ const AKEYCODE_DPAD_CENTER: i32 = 23;
 const KEY_REPEAT_DELAY: Duration = Duration::from_millis(400);
 const KEY_REPEAT_INTERVAL: Duration = Duration::from_millis(50);
 
+// Grab media keys so Tizen does not show its "Not Available" toast when the remote sends them.
+const MEDIA_KEYS: &[u32] = &[
+    window::key::STOP,
+    window::key::REWIND,
+    window::key::PLAY,
+    window::key::PAUSE,
+    window::key::FAST_FORWARD,
+    244, // XF86PlayBack (play/pause)
+    518, // media next
+    519, // media previous
+    520, // media play/pause
+];
+
 #[derive(Clone, Copy, PartialEq)]
 enum Held {
     // A replayed key by its Android key code, for the key callback.
@@ -281,6 +294,9 @@ pub fn run(app: &Application, data_dir: &str, resource_dir: &str, session: &Valu
     art::on_large_stack(|| {
         result = (|| unsafe {
             let window = Window::new(app).map_err(text)?;
+            if let Err(e) = window.grab_keys(MEDIA_KEYS, window::Grab::Topmost) {
+                log!("atl: media key grab failed: {e}");
+            }
             let video_surface = window.resource_id().unwrap_or_else(|e| {
                 log!("atl: no video surface: {e}");
                 0
