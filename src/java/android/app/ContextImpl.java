@@ -176,8 +176,8 @@ public final class ContextImpl extends Context {
 		application_info.credentialProtectedDataDir = application_info.dataDir;
 		application_info.deviceProtectedDataDir = application_info.dataDir + "/user_de";
 		String library_dir = System.getProperty("atl.app.library.dir");
-		if (library_dir == null || (application_info.flags & ApplicationInfo.FLAG_EXTRACT_NATIVE_LIBS) == 0) {
-			// Android leaves this folder empty when the package keeps its libraries in the APK.
+		if (library_dir == null) {
+			// Fall back to an empty directory when the host provides no extracted library folder.
 			File empty_dir = new File(Environment.getExternalStorageDirectory(), "lib");
 			empty_dir.mkdirs();
 			library_dir = empty_dir.getAbsolutePath();
